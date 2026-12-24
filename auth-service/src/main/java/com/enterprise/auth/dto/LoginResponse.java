@@ -8,5 +8,8 @@ public record LoginResponse(
         String username,
         String email,
         List<String> roles,
+        String accessToken,
+        String tokenType,
+        long expiresIn,
         String message) {
 }

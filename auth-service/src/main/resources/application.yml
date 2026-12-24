@@ -20,3 +20,11 @@ spring:
   flyway:
     enabled: true
     locations: classpath:db/migration
+
+auth:
+  jwt:
+    private-key-base64: ${JWT_PRIVATE_KEY_BASE64:}
+    public-key-base64: ${JWT_PUBLIC_KEY_BASE64:}
+    issuer: ${JWT_ISSUER:enterprise-order-management-auth}
+    audience: ${JWT_AUDIENCE:enterprise-order-management}
+    access-token-ttl-seconds: ${JWT_ACCESS_TOKEN_TTL_SECONDS:900}

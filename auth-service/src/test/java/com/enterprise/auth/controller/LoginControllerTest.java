@@ -56,7 +56,8 @@ class LoginControllerTest {
     void returnsSafeUserProfileForSuccessfulLogin() throws Exception {
         UUID userId = UUID.randomUUID();
         when(loginService.login(any(LoginRequest.class))).thenReturn(new LoginResponse(userId, "arkya",
-                "arkya@example.com", List.of("CUSTOMER"), "Login successful"));
+                "arkya@example.com", List.of("CUSTOMER"), "test.jwt.token", "Bearer", 900,
+                "Login successful"));
 
         mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -122,7 +123,8 @@ class LoginControllerTest {
     @Test
     void loginEndpointIsPublicAndStateless() throws Exception {
         when(loginService.login(any(LoginRequest.class))).thenReturn(new LoginResponse(UUID.randomUUID(), "arkya",
-                "arkya@example.com", List.of("CUSTOMER"), "Login successful"));
+                "arkya@example.com", List.of("CUSTOMER"), "test.jwt.token", "Bearer", 900,
+                "Login successful"));
 
         mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
