@@ -9,6 +9,7 @@ import com.enterprise.auth.dto.RegisterRequest;
 import com.enterprise.auth.dto.RegistrationResponse;
 import com.enterprise.auth.exception.GlobalExceptionHandler;
 import com.enterprise.auth.exception.MissingRequiredRoleException;
+import com.enterprise.auth.service.LoginUserDetailsService;
 import com.enterprise.auth.service.RegistrationService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -40,6 +41,9 @@ class RegistrationControllerTest {
 
     @MockitoBean
     private RegistrationService registrationService;
+
+    @MockitoBean
+    private LoginUserDetailsService loginUserDetailsService;
 
     @Test
     void returnsCreatedResponseWithoutPasswordFields() throws Exception {
