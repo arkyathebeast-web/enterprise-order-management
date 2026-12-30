@@ -85,6 +85,13 @@ public class GlobalExceptionHandler {
         return response(HttpStatus.BAD_REQUEST, exception.getMessage(), Map.of());
     }
 
+    @ExceptionHandler(ProductServiceUnavailableException.class)
+    public ResponseEntity<ApiErrorResponse> handleProductServiceUnavailable(
+            ProductServiceUnavailableException exception) {
+        return response(HttpStatus.SERVICE_UNAVAILABLE,
+                "Product information is temporarily unavailable", Map.of());
+    }
+
     private ResponseEntity<ApiErrorResponse> response(HttpStatus status, String message,
             Map<String, String> validationErrors) {
         ApiErrorResponse body = new ApiErrorResponse(Instant.now(), status.value(), status.getReasonPhrase(),

@@ -12,6 +12,7 @@ import com.enterprise.order.exception.GlobalExceptionHandler;
 import com.enterprise.order.exception.OrderConflictException;
 import com.enterprise.order.exception.OrderNotFoundException;
 import com.enterprise.order.exception.ProductInformationUnavailableException;
+import com.enterprise.order.exception.ProductServiceUnavailableException;
 import com.enterprise.order.service.OrderService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -266,6 +267,22 @@ class OrderControllerTest {
         mockMvc.perform(patch("/api/orders/{id}/cancel", orderId))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("concurrently")));
+    }
+
+    @Test
+    void productServiceFailureReturns503() throws Exception {
+        UUID customerId = UUID.randomUUID();
+        UUID productId = UUID.randomUUID();
+        when(orderService.createOrder(any())).thenThrow(
+                new ProductServiceUnavailableException("Product Service is currently unavailable"));
+
+        mockMvc.perform(post("/api/orders")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"customerId":"%s","items":[{"productId":"%s","quantity":1}]}
+                                """.formatted(customerId, productId)))
+                .andExpect(status().isServiceUnavailable())
+                .andExpect(jsonPath("$.message").value("Product information is temporarily unavailable"));
     }
 
 }
