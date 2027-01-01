@@ -17,10 +17,14 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Index;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.PostLoad;
+import jakarta.persistence.PostPersist;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 import jakarta.persistence.Version;
+import org.springframework.data.domain.Persistable;
 
 @Entity
 @Table(name = "orders", indexes = {
@@ -28,7 +32,7 @@ import jakarta.persistence.Version;
         @Index(name = "idx_orders_status", columnList = "status"),
         @Index(name = "idx_orders_created_at", columnList = "created_at")
 })
-public class Order {
+public class Order implements Persistable<UUID> {
 
     @Id
     @Column(nullable = false, updatable = false)
@@ -60,6 +64,9 @@ public class Order {
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private final List<OrderItem> items = new ArrayList<>();
 
+    @Transient
+    private boolean newEntity;
+
     protected Order() {
     }
 
@@ -69,13 +76,13 @@ public class Order {
         }
         Instant now = Instant.now();
         this.id = UUID.randomUUID();
+        this.newEntity = true;
         this.customerId = customerId;
         this.status = OrderStatus.CREATED;
         this.totalAmount = BigDecimal.ZERO.setScale(2, RoundingMode.UNNECESSARY);
         this.currency = "INR";
         this.createdAt = now;
         this.updatedAt = now;
-        this.version = 0L;
     }
 
     @PrePersist
@@ -99,12 +106,27 @@ public class Order {
         updatedAt = now;
     }
 
+    @PostPersist
+    void onPersist() {
+        newEntity = false;
+    }
+
+    @PostLoad
+    void onLoad() {
+        newEntity = false;
+    }
+
     @PreUpdate
     void onUpdate() {
         updatedAt = Instant.now();
     }
 
+    @Override
     public UUID getId() { return id; }
+
+    @Override
+    public boolean isNew() { return newEntity; }
+
     public UUID getCustomerId() { return customerId; }
     public OrderStatus getStatus() { return status; }
     public BigDecimal getTotalAmount() { return totalAmount; }

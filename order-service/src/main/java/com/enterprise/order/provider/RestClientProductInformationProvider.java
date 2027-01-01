@@ -7,6 +7,7 @@ import java.util.UUID;
 import com.enterprise.order.config.ProductServiceProperties;
 import com.enterprise.order.exception.ProductServiceUnavailableException;
 import org.springframework.context.annotation.Profile;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
@@ -23,6 +24,7 @@ public class RestClientProductInformationProvider implements ProductInformationP
         this.restClient = restClient;
     }
 
+    @Autowired
     public RestClientProductInformationProvider(RestClient.Builder builder,
             ProductServiceProperties properties) {
         HttpClient httpClient = HttpClient.newBuilder()

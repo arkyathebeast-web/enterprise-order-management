@@ -274,4 +274,12 @@ class OrderServiceTest {
         assertTrue(versionField.isAnnotationPresent(Version.class));
         assertEquals(Long.class, versionField.getType());
     }
+
+    @Test
+    void newAssignedUuidOrderIsMarkedAsNewBeforePersist() {
+        Order order = new Order(UUID.randomUUID());
+
+        assertTrue(order.isNew());
+        assertEquals(null, order.getVersion());
+    }
 }
